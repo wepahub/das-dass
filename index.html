@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>das oder dass? – Die Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --das:#2563eb; --das-soft:#dbeafe;
+  --dass:#ea580c; --dass-soft:#ffedd5;
+  --ok:#16a34a; --ok-soft:#dcfce7;
+  --bad:#dc2626; --bad-soft:#fee2e2;
+  --bg:#f5f3ff; --card:#ffffff; --ink:#1e1b4b; --muted:#64748b; --accent:#7c3aed;
+  --pixel:"Press Start 2P", ui-monospace, Menlo, monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:0}
+.screen{display:none;min-height:100vh;min-height:100dvh;padding:18px 16px 40px}
+.screen.active{display:block}
+.wrap{max-width:920px;margin:0 auto}
+
+/* ---------- Kopf ---------- */
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.logo{width:66px;height:66px;border-radius:20px;flex:none;display:grid;place-items:center;text-align:center;
+  background:linear-gradient(135deg,var(--das),var(--accent) 55%,var(--dass));color:#fff;font-weight:900;font-size:15px;line-height:1.05;
+  box-shadow:0 6px 18px rgba(124,58,237,.35);cursor:pointer}
+.logo span{display:block;font-size:22px}
+h1{margin:0;font-size:clamp(24px,4.2vw,38px);font-weight:900;letter-spacing:-.5px}
+.sub{margin:2px 0 0;color:var(--muted);font-weight:700}
+.icon-btn{margin-left:auto;background:#fff;border-radius:14px;width:48px;height:48px;font-size:22px;box-shadow:0 2px 8px rgba(30,27,75,.1)}
+
+/* ---------- Übersicht ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.lvl{position:relative;background:var(--card);border-radius:22px;padding:18px 18px 16px;text-align:left;
+  box-shadow:0 4px 14px rgba(30,27,75,.08);transition:transform .12s;border:3px solid transparent;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.lvl:active{transform:scale(.97)}
+.lvl .num{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;margin-bottom:10px}
+.lvl h3{margin:0 0 4px;font-size:21px;font-weight:900}
+.lvl p{margin:0;color:var(--muted);font-weight:700;font-size:15px;line-height:1.35}
+.lvl .stars{position:absolute;top:18px;right:18px;font-size:20px;letter-spacing:2px}
+.lvl.locked{opacity:.55;filter:grayscale(.8)}
+.lvl.locked .stars{font-size:26px}
+.lvl.nextup{border-color:var(--accent);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 14px rgba(124,58,237,.15)}50%{box-shadow:0 4px 26px rgba(124,58,237,.45)}}
+.arcade-tile{grid-column:1/-1;background:#0b0b1f;color:#fff;border-radius:22px;padding:22px;text-align:left;position:relative;overflow:hidden;
+  box-shadow:0 6px 22px rgba(0,0,0,.25);border:3px solid #22d3ee}
+.arcade-tile h3{font-family:var(--pixel);font-size:clamp(14px,2.6vw,22px);margin:0 0 12px;color:#fde047;text-shadow:0 0 10px #f59e0b}
+.arcade-tile p{margin:0;color:#a5f3fc;font-weight:700}
+.arcade-tile .hs{font-family:var(--pixel);font-size:11px;color:#f0abfc;margin-top:12px}
+.arcade-tile.locked{border-color:#334155}
+.arcade-tile.locked h3{color:#64748b;text-shadow:none}
+.arcade-tile.locked p{color:#94a3b8}
+.arcade-tile .lockbig{position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:44px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:22px}
+.ghost{background:transparent;color:var(--muted);font-weight:800;font-size:15px;padding:10px 6px;text-decoration:underline}
+
+/* ---------- Level ---------- */
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back{background:#fff;border-radius:14px;padding:10px 14px;font-weight:900;font-size:16px;color:var(--ink);box-shadow:0 2px 8px rgba(30,27,75,.1)}
+.lvl-title{font-weight:900;font-size:20px}
+.progress{flex:1;height:14px;background:#e9e5ff;border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ec4899);border-radius:99px;transition:width .3s}
+.count{font-weight:900;color:var(--muted);min-width:52px;text-align:right}
+.qcard{background:var(--card);border-radius:26px;padding:clamp(20px,4vw,38px);box-shadow:0 6px 20px rgba(30,27,75,.08);text-align:center}
+.task{color:var(--muted);font-weight:800;margin:0 0 14px;font-size:16px}
+.sentence{font-size:clamp(23px,3.8vw,34px);font-weight:800;line-height:1.6;margin:0 0 24px}
+.gap{display:inline-block;min-width:92px;padding:0 10px;margin:0 2px;border-bottom:4px solid #c4b5fd;color:#c4b5fd;border-radius:6px;line-height:1.25}
+.gap.cur{background:#ede9fe;border-color:var(--accent);color:var(--accent);animation:blink 1.1s infinite}
+@keyframes blink{50%{background:#ddd6fe}}
+.gap.filled{color:var(--ink);border-color:#94a3b8}
+.gap.right{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.gap.wrong{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.gap.wrong s{opacity:.6;margin-right:6px}
+.answers{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.ans{min-width:160px;padding:18px 26px;border-radius:20px;font-size:28px;font-weight:900;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .08s}
+.ans:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ans.das{background:var(--das)}
+.ans.dass{background:var(--dass)}
+.ans.probe{background:var(--accent);font-size:22px;min-width:170px}
+.ans.probe.none{background:#475569}
+.ans:disabled{opacity:.35;pointer-events:none}
+.keys{color:var(--muted);font-size:13px;font-weight:700;margin-top:12px}
+.fb{display:none;margin-top:22px;padding:18px 20px;border-radius:20px;text-align:left;font-size:18px;font-weight:700;line-height:1.5}
+.fb.show{display:block;animation:pop .25s}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.fb.good{background:var(--ok-soft);border:3px solid #86efac}
+.fb.bad{background:var(--bad-soft);border:3px solid #fca5a5}
+.fb .head{font-size:22px;font-weight:900;margin-bottom:6px}
+.ex{margin-top:8px}
+.ex u.okw{text-decoration:none;background:#bbf7d0;padding:0 4px;border-radius:5px}
+.ex s{color:var(--bad)}
+.w-das{color:var(--das)} .w-dass{color:var(--dass)}
+.next{display:none;margin:18px auto 0;background:var(--ink);color:#fff;font-weight:900;font-size:20px;padding:14px 34px;border-radius:16px}
+.next.show{display:block}
+.help{background:#fff;border-radius:14px;padding:10px 14px;font-weight:900;font-size:15px;color:var(--accent);box-shadow:0 2px 8px rgba(30,27,75,.1)}
+
+/* ---------- Ergebnis ---------- */
+.result{text-align:center}
+.result .big{font-size:76px;margin:6px 0}
+.result h2{font-size:32px;margin:6px 0;font-weight:900}
+.result p{font-size:19px;font-weight:700;color:var(--muted)}
+.btnrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.btn{padding:14px 24px;border-radius:16px;font-weight:900;font-size:18px;background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(30,27,75,.12)}
+.btn.primary{background:var(--accent);color:#fff}
+
+/* ---------- Fehlerjagd ---------- */
+.mail{background:#fff;border-radius:22px;box-shadow:0 6px 20px rgba(30,27,75,.08);overflow:hidden;text-align:left}
+.mail-head{background:#eef2ff;padding:14px 20px;font-size:16px;font-weight:700;color:#334155;line-height:1.6}
+.mail-head b{display:inline-block;width:72px;color:var(--muted)}
+.mail-body{padding:18px 22px 22px;font-size:clamp(18px,2.6vw,22px);line-height:1.75;font-weight:600}
+.mail-body p{margin:0 0 12px}
+.tok{display:inline-block;padding:0 6px;border-radius:8px;background:#fef9c3;border-bottom:3px dashed #eab308;cursor:pointer;font-weight:900;transition:transform .1s}
+.tok:active{transform:scale(.92)}
+.tok.changed{background:#e0e7ff;border-bottom:3px solid var(--accent);color:var(--accent)}
+.tok.right{background:var(--ok-soft);border-bottom:3px solid var(--ok);color:var(--ok)}
+.tok.wrong{background:var(--bad-soft);border-bottom:3px solid var(--bad);color:var(--bad)}
+.tok sup{font-size:.6em;color:var(--ok);margin-left:3px}
+.hunt-info{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px;font-weight:800;color:var(--muted)}
+.chip{background:#fff;border-radius:99px;padding:8px 14px;box-shadow:0 2px 8px rgba(30,27,75,.08)}
+
+/* ---------- Spickzettel ---------- */
+.modal{position:fixed;inset:0;background:rgba(15,12,40,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.show{display:flex}
+.sheet{background:#fff;border-radius:24px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:24px 24px 20px;font-size:17px;line-height:1.5}
+.sheet h2{margin:0 0 10px;font-weight:900}
+.rule{border-radius:16px;padding:12px 16px;margin:10px 0}
+.rule.r-das{background:var(--das-soft)} .rule.r-dass{background:var(--dass-soft)}
+.rule h4{margin:0 0 4px;font-size:19px}
+.rule ul{margin:4px 0 0;padding-left:20px}
+.rhyme{text-align:center;font-weight:900;font-style:italic;color:var(--accent);margin:12px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:800;transition:transform .3s,opacity .3s;opacity:0;z-index:60}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ---------- ARCADE ---------- */
+#arcade{background:#05051a;color:#fff;padding:0}
+#arcade.active{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.hud{display:flex;align-items:center;gap:10px;padding:10px 14px;font-family:var(--pixel);font-size:clamp(9px,1.6vw,13px);background:#0b0b2a;border-bottom:3px solid #22d3ee;flex:none;flex-wrap:wrap}
+.hud .h-score{color:#fde047}
+.hud .h-combo{color:#f0abfc}
+.hud .h-lvl{color:#67e8f9}
+.hud .h-lives{letter-spacing:3px;font-size:1.3em}
+.hud .spacer{flex:1}
+.hud button{font-family:var(--pixel);font-size:10px;background:#1e1b4b;color:#fff;padding:8px 10px;border-radius:8px;border:2px solid #6366f1}
+#field{position:relative;flex:1;overflow:hidden}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.ground{position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,#f43f5e 0 18px,#fb7185 18px 36px);box-shadow:0 0 16px #f43f5e}
+.acard{position:absolute;left:0;top:0;max-width:min(560px,86%);padding:12px 18px;border-radius:14px;background:rgba(30,27,75,.92);border:3px solid #6366f1;
+  font-size:clamp(17px,2.6vw,23px);font-weight:800;line-height:1.35;box-shadow:0 0 18px rgba(99,102,241,.5);will-change:transform}
+.acard.active{border-color:#fde047;box-shadow:0 0 24px rgba(253,224,71,.75)}
+.acard.active::before{content:"▶";position:absolute;left:-26px;top:50%;transform:translateY(-50%);color:#fde047;font-size:18px;animation:blink2 .6s infinite}
+@keyframes blink2{50%{opacity:.2}}
+.acard .agap{display:inline-block;min-width:64px;border-bottom:3px solid #fde047;color:#fde047;text-align:center}
+.acard.hit{border-color:#4ade80;background:rgba(20,83,45,.95)}
+.acard.hit .agap{color:#4ade80;border-color:#4ade80}
+.acard.miss{border-color:#f43f5e;background:rgba(127,29,29,.95)}
+.acard.miss .agap{color:#fecdd3;border-color:#f43f5e}
+.acard.gone{transition:opacity .35s,transform .35s;opacity:0}
+.spark{position:absolute;width:9px;height:9px;border-radius:2px;pointer-events:none;animation:spark .7s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+.floater{position:absolute;font-family:var(--pixel);font-size:14px;pointer-events:none;animation:floatup .9s ease-out forwards;white-space:nowrap}
+@keyframes floatup{to{transform:translateY(-60px);opacity:0}}
+.banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--pixel);font-size:clamp(20px,5vw,40px);color:#fde047;text-shadow:0 0 20px #f59e0b;pointer-events:none;animation:bannerA 1.4s ease-out forwards;white-space:nowrap}
+@keyframes bannerA{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.flash{position:absolute;inset:0;background:#f43f5e;opacity:0;pointer-events:none}
+.flash.on{animation:flashA .35s}
+@keyframes flashA{30%{opacity:.35}}
+.apad{display:flex;gap:12px;padding:12px;background:#0b0b2a;border-top:3px solid #22d3ee;flex:none}
+.abtn{flex:1;font-family:var(--pixel);font-size:clamp(18px,4vw,30px);color:#fff;padding:22px 0;border-radius:16px;border-bottom:7px solid rgba(0,0,0,.35)}
+.abtn:active{transform:translateY(4px);border-bottom-width:3px}
+.abtn.das{background:linear-gradient(#3b82f6,#1d4ed8);box-shadow:0 0 18px rgba(59,130,246,.6)}
+.abtn.dass{background:linear-gradient(#fb923c,#c2410c);box-shadow:0 0 18px rgba(249,115,22,.6)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(5,5,26,.86);padding:20px;z-index:5}
+.overlay h2{font-family:var(--pixel);color:#fde047;text-shadow:0 0 16px #f59e0b;font-size:clamp(20px,5vw,38px);margin:0 0 18px;line-height:1.4}
+.overlay p{font-weight:800;font-size:18px;color:#c7d2fe;max-width:520px;margin:6px 0}
+.overlay .pix{font-family:var(--pixel);font-size:13px;color:#f0abfc;margin:10px 0;line-height:1.8}
+.overlay .go{font-family:var(--pixel);font-size:16px;background:#22c55e;color:#03220f;padding:16px 26px;border-radius:14px;margin-top:18px;border-bottom:6px solid #15803d;animation:blink2 1.2s infinite}
+.overlay .ghost2{font-family:var(--pixel);font-size:11px;background:transparent;color:#94a3b8;margin-top:16px;text-decoration:underline}
+.overlay .newhs{color:#4ade80;font-family:var(--pixel);font-size:14px;margin:8px 0;animation:blink2 .7s infinite}
+</style>
+</head>
+<body>
+
+<!-- ===================== ÜBERSICHT ===================== -->
+<section id="home" class="screen active">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo" id="logo" title="das oder dass?"><div><span>das</span>dass</div></div>
+      <div>
+        <h1>das oder dass? – Die Challenge</h1>
+        <p class="sub">Schaffe ein Level, um das nächste freizuschalten. Am Ende wartet die Arcade!</p>
+      </div>
+      <button class="icon-btn" id="muteHome" aria-label="Ton an/aus">🔊</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="foot">
+      <button class="ghost" id="openHelpHome">📒 Spickzettel öffnen</button>
+      <button class="ghost" id="resetBtn">Fortschritt löschen</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEVEL ===================== -->
+<section id="level" class="screen">
+  <div class="wrap">
+    <div class="bar">
+      <button class="back" data-home>←</button>
+      <div class="lvl-title" id="lvTitle"></div>
+      <div class="progress"><i id="lvProg"></i></div>
+      <div class="count" id="lvCount"></div>
+      <button class="help" data-help>📒</button>
+    </div>
+    <div class="qcard">
+      <p class="task" id="lvTask"></p>
+      <div class="sentence" id="lvSentence"></div>
+      <div class="answers" id="lvAnswers"></div>
+      <div class="keys" id="lvKeys"></div>
+      <div class="fb" id="lvFb"></div>
+      <button class="next" id="lvNext">Weiter →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FEHLERJAGD ===================== -->
+<section id="hunt" class="screen">
+  <div class="wrap">
+    <div class="bar">
+      <button class="back" data-home>←</button>
+      <div class="lvl-title">Level 5 · Fehlerjagd</div>
+      <span style="flex:1"></span>
+      <button class="help" data-help>📒</button>
+    </div>
+    <div class="hunt-info">
+      <span>Tippe auf jedes falsche <b>das</b> oder <b>dass</b>, um es auszubessern. Dann auf „Prüfen“.</span>
+      <span class="chip" id="huntChip"></span>
+    </div>
+    <div class="mail" id="mail"></div>
+    <div class="fb" id="huntFb"></div>
+    <div class="btnrow" id="huntBtns"></div>
+  </div>
+</section>
+
+<!-- ===================== ERGEBNIS ===================== -->
+<section id="result" class="screen">
+  <div class="wrap">
+    <div class="qcard result" id="resBox"></div>
+  </div>
+</section>
+
+<!-- ===================== ARCADE ===================== -->
+<section id="arcade" class="screen">
+  <div class="hud">
+    <span class="h-score">SCORE <b id="aScore">0</b></span>
+    <span class="h-combo">COMBO x<b id="aMult">1</b></span>
+    <span class="h-lvl">LVL <b id="aLvl">1</b></span>
+    <span class="h-lives" id="aLives">❤️❤️❤️</span>
+    <span class="spacer"></span>
+    <button id="aMute">SOUND</button>
+    <button id="aQuit">EXIT</button>
+  </div>
+  <div id="field">
+    <canvas id="stars"></canvas>
+    <div class="ground"></div>
+    <div class="flash" id="aFlash"></div>
+    <div class="overlay" id="aOverlay"></div>
+  </div>
+  <div class="apad">
+    <button class="abtn das" id="aDas">DAS</button>
+    <button class="abtn dass" id="aDass">DASS</button>
+  </div>
+</section>
+
+<!-- ===================== SPICKZETTEL ===================== -->
+<div class="modal" id="helpModal">
+  <div class="sheet">
+    <h2>📒 Spickzettel: das oder dass?</h2>
+    <div class="rule r-das">
+      <h4 class="w-das">das – mit einem s</h4>
+      Du kannst es durch <b>dieses</b>, <b>dies</b> oder <b>welches</b> ersetzen.
+      <ul>
+        <li><b>Artikel (Begleiter):</b> das Haus → <i>dieses</i> Haus</li>
+        <li><b>hinweisendes Fürwort:</b> Das stimmt. → <i>Dies</i> stimmt.</li>
+        <li><b>bezügliches Fürwort (Relativpronomen):</b> das Buch, das ich lese → das Buch, <i>welches</i> ich lese</li>
+      </ul>
+    </div>
+    <div class="rule r-dass">
+      <h4 class="w-dass">dass – mit zwei s</h4>
+      <b>dass</b> ist ein <b>Bindewort (Konjunktion)</b>. Es lässt sich <b>nicht</b> ersetzen.
+      <ul>
+        <li>Es leitet einen Nebensatz ein, davor steht ein Beistrich.</li>
+        <li>Oft nach: sagen, glauben, hoffen, wissen, finden, merken …</li>
+        <li>Ich hoffe, <b>dass</b> du kommst.</li>
+      </ul>
+    </div>
+    <p class="rhyme">„Kannst du dieses oder welches sagen,<br>darfst du das mit einem s wagen!“</p>
+    <div class="btnrow"><button class="btn primary" id="closeHelp">Alles klar!</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   DATEN  –  [A] Artikel  [D] hinweisendes Fürwort  [R] Relativpronomen  [K] Konjunktion (dass)
+   ========================================================= */
+const L1 = [
+  "[A] Fahrrad steht im Hof.",
+  "Ich weiß, [K] du recht hast.",
+  "Mama sagt, [K] wir pünktlich sein sollen.",
+  "[A] Mädchen spielt Gitarre.",
+  "Ich glaube, [K] es morgen schneit.",
+  "Hast du [A] Buch schon gelesen?",
+  "Wir hoffen, [K] die Schularbeit gut ausgeht.",
+  "[A] Wetter ist heute herrlich.",
+  "Er freut sich, [K] bald Ferien sind.",
+  "Leg [A] Handy bitte weg!",
+  "Ich finde es toll, [K] du mitkommst.",
+  "Siehst du [A] rote Auto dort?",
+  "Lisa merkt, [K] sie ihre Jause vergessen hat.",
+  "[A] Pferd frisst eine Karotte.",
+  "Der Lehrer erklärt, [K] morgen Turnen ausfällt.",
+  "Ich mag [A] neue Lied sehr."
+];
+const L2 = [
+  "[A] Haus ist schon sehr alt.",
+  "Ich hoffe, [K] du kommst.",
+  "Das Kleid, [R] du trägst, ist schön.",
+  "[D] ist meine Schwester.",
+  "Ich wusste nicht, [K] du heute Geburtstag hast.",
+  "Das Spiel, [R] wir gestern gespielt haben, war spannend.",
+  "[D] glaube ich dir nicht.",
+  "Kennst du [A] Lied?",
+  "Es ist wichtig, [K] alle mithelfen.",
+  "Das Buch, [R] auf dem Tisch liegt, gehört mir.",
+  "[A] Baby lacht laut.",
+  "Ich habe gehört, [K] es heute Pizza gibt.",
+  "Das Tor, [R] er geschossen hat, war ein Traum.",
+  "[D] hast du super gemacht!",
+  "Weißt du, [K] heute Wandertag ist?",
+  "Das Foto, [R] du mir geschickt hast, ist lustig."
+];
+const L3 = [
+  "Das Fahrrad, [R] ich bekommen habe, ist blau.",
+  "Ich bin froh, [K] du da bist.",
+  "Das Video, [R] wir angeschaut haben, war lustig.",
+  "Es stimmt, [K] der Bus Verspätung hat.",
+  "Er erzählt, [K] er einen Hund bekommt.",
+  "Das Geschenk, [R] ich für Oma gekauft habe, ist hübsch.",
+  "Sie hofft, [K] das Spiel bald beginnt.",
+  "Das Lied, [R] im Radio läuft, kenne ich.",
+  "Wir wissen, [K] Mathe manchmal schwer ist.",
+  "Das Zimmer, [R] ich aufgeräumt habe, glänzt.",
+  "Schade, [K] es heute regnet.",
+  "Kennst du das Mädchen, [R] neben Lukas sitzt?",
+  "Ich habe gemerkt, [K] etwas fehlt.",
+  "Das Problem, [R] wir hatten, ist gelöst.",
+  "Es ist klar, [K] wir zusammenhalten.",
+  "Wo ist das Heft, [R] ich gestern gekauft habe?"
+];
+const L4 = [
+  "Ich hoffe, [K] [A] Wetter morgen schön ist.",
+  "[A] Buch, [R] du mir geliehen hast, ist spannend.",
+  "Ich weiß, [K] [A] Fenster offen ist.",
+  "[A] Lied, [R] wir singen, mag ich.",
+  "Glaubst du, [K] [D] stimmt?",
+  "Mama freut sich, [K] uns [A] Essen schmeckt.",
+  "[D] ist [A] Haus, [R] mein Opa gebaut hat.",
+  "Ich finde, [K] [A] Spiel unfair war.",
+  "[A] Kind, [R] dort winkt, ist mein Bruder.",
+  "Er sagt, [K] [A] Handy kaputt ist.",
+  "Es ist schön, [K] du [A] Geschenk magst.",
+  "Das Pferd, [R] im Stall steht, weiß, [K] es gleich Futter gibt."
+];
+/* Fehlerjagd: [wort] = richtig, [falsch>richtig] = Fehler */
+const MAILS = [
+  { from:"Lena Mayr", to:"Frau Huber", subject:"Frage zur Projektwoche", body:[
+    "Sehr geehrte Frau Huber,",
+    "ich schreibe Ihnen, weil ich eine Frage zur Projektwoche habe. Meine Mutter hat mir gesagt, [das>dass] wir noch ein Formular abgeben müssen. Leider habe ich [dass>das] Formular, [das] Sie uns ausgeteilt haben, verloren. Ich hoffe, [dass] Sie mir ein neues geben können.",
+    "Außerdem wollte ich fragen, ob [das] Hallenbad in der Unterkunft geöffnet ist. Mein Freund meint, [dass] wir eine Badehose mitnehmen sollen. Ist [dass>das] richtig?",
+    "Ich finde es super, [das>dass] wir gemeinsam wegfahren. [Das] wird bestimmt ein tolles Erlebnis! Ich verspreche, [das>dass] ich [dass>das] neue Formular pünktlich abgebe.",
+    "Vielen Dank für Ihre Hilfe!",
+    "Mit freundlichen Grüßen<br>Lena Mayr, 2b" ]},
+  { from:"Jonas Berger", to:"Herr Novak", subject:"Entschuldigung wegen der Hausübung", body:[
+    "Sehr geehrter Herr Novak,",
+    "es tut mir leid, [das>dass] ich gestern meine Hausübung nicht dabeihatte. Ich hatte sie gemacht, aber [dass>das] Heft lag noch auf meinem Schreibtisch. [Das] passiert mir sonst nie! Ich weiß, [dass] Sie viel Wert auf Ordnung legen.",
+    "Darf ich [das] Heft morgen nachbringen? Meine Schwester hat versprochen, [das>dass] sie mich daran erinnert. Auch [dass>das] Arbeitsblatt, [dass>das] Sie uns gegeben haben, ist schon fertig. Ich hoffe, [dass] [das] in Ordnung ist.",
+    "Vielen Dank für Ihr Verständnis!",
+    "Mit freundlichen Grüßen<br>Jonas Berger, 2a" ]},
+  { from:"Mia Lechner", to:"Frau Steiner", subject:"Danke für den Ausflug", body:[
+    "Sehr geehrte Frau Steiner,",
+    "ich möchte mich für den tollen Ausflug bedanken. [Das] Museum war wirklich spannend! Am besten hat mir gefallen, [das>dass] wir selbst Experimente machen durften. [Dass>Das] Experiment, [das] wir mit dem Vulkan gemacht haben, war mein Highlight.",
+    "Meine Eltern wussten gar nicht, [dass] man dort so viel ausprobieren kann. Ich glaube, [das>dass] wir nächstes Jahr wieder hinfahren sollten. Wäre [dass>das] möglich?",
+    "Danke, [das>dass] Sie sich so viel Zeit für uns genommen haben!",
+    "Mit freundlichen Grüßen<br>Mia Lechner, 2a" ]}
+];
+
+const LEVELS = [
+  {id:1, name:"Warm-up",        desc:"Artikel oder Bindewort? Der sanfte Einstieg.", color:"#22c55e", pool:L1, n:10, pass:8, mode:"choose",
+   task:"Setze ein: das oder dass?"},
+  {id:2, name:"Ersatzprobe",    desc:"Teste zuerst: Passt dieses, welches – oder gar nichts?", color:"#0ea5e9", pool:L2, n:10, pass:8, mode:"probe",
+   task:"Welches Wort kannst du für die Lücke einsetzen?"},
+  {id:3, name:"Beistrich-Falle",desc:"Nach dem Beistrich wird’s knifflig: Relativsatz oder dass-Satz?", color:"#a855f7", pool:L3, n:10, pass:8, mode:"choose",
+   task:"Achtung, Beistrich! das oder dass?"},
+  {id:4, name:"Doppelpack",     desc:"Zwei – manchmal sogar drei – Lücken in einem Satz.", color:"#f59e0b", pool:L4, n:8, pass:6, mode:"choose",
+   task:"Fülle alle Lücken der Reihe nach."},
+  {id:5, name:"Fehlerjagd",     desc:"In einer E-Mail verstecken sich Fehler. Finde sie alle!", color:"#ef4444", mode:"hunt"}
+];
+const ARCADE_ID = 6;
+
+const REPL  = {A:"dieses", D:"dies", R:"welches"};
+const ROLE  = {A:"ein Artikel (Begleiter)", D:"ein hinweisendes Fürwort", R:"ein bezügliches Fürwort (Relativpronomen)"};
+const PRAISE= ["Super!","Stark!","Genau!","Volltreffer!","Bravo!","Richtig!","Perfekt!","Klasse!"];
+
+/* =========================================================
+   SPEICHER (mit Fallback, falls localStorage blockiert ist)
+   ========================================================= */
+const KEY = "dasdass_challenge_v1";
+let memStore = null;
+function load(){
+  try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){ if(memStore) return memStore; }
+  return memStore || {unlocked:1, best:{}, stars:{}, hs:0};
+}
+function save(){ memStore = state; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+let state = load();
+
+/* =========================================================
+   HILFSFUNKTIONEN
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+
+function parse(s){
+  const parts=[], re=/\[(A|D|R|K)\]/g; let last=0, m;
+  while((m=re.exec(s))){ if(m.index>last) parts.push(s.slice(last,m.index)); parts.push({t:m[1]}); last=re.lastIndex; }
+  if(last<s.length) parts.push(s.slice(last));
+  const gaps = parts.map((p,i)=>typeof p==="string"?-1:i).filter(i=>i>=0);
+  return {src:s, parts, gaps};
+}
+const correctWord = t => t==="K" ? "dass" : "das";
+function isStart(item, pi){
+  if(pi===0) return true;
+  const prev=item.parts[pi-1];
+  return typeof prev==="string" && /[.!?]\s*$/.test(prev);
+}
+const wordFor = (item,pi,w) => isStart(item,pi) ? cap(w) : w;
+function sentenceHTML(item, fn){
+  return item.parts.map((p,pi)=> typeof p==="string" ? esc(p) : fn(pi,p)).join("");
+}
+function explain(item, pi){
+  const g = item.parts[pi];
+  const plain = special => sentenceHTML(item,(pj,q)=> pj===pi ? special : esc(wordFor(item,pj,correctWord(q.t))));
+  if(g.t==="K"){
+    const t1 = plain(`<s>${wordFor(item,pi,"dieses")}</s>`);
+    const t2 = plain(`<s>${wordFor(item,pi,"welches")}</s>`);
+    return `<div class="ex"><b>Ersatzprobe:</b> „${t1}“ ✘ &nbsp; „${t2}“ ✘<br>Nichts passt → <b class="w-dass">dass</b> ist hier ein Bindewort (Konjunktion).</div>`;
+  }
+  const t1 = plain(`<u class="okw">${wordFor(item,pi,REPL[g.t])}</u>`);
+  return `<div class="ex"><b>Ersatzprobe:</b> „${t1}“ ✔<br>→ <b class="w-das">das</b> ist hier ${ROLE[g.t]}.</div>`;
+}
+
+/* ---------- Ton ---------- */
+let actx=null, muted=false;
+function beep(freq, dur, type="square", vol=.06, slide=0, delay=0){
+  if(muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    const t0 = actx.currentTime + delay;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,t0);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide,t0+dur);
+    g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0+dur+.02);
+  }catch(e){}
+}
+const sGood = () => { beep(660,.09,"triangle",.08); beep(990,.14,"triangle",.08,0,.08); };
+const sBad  = () => beep(220,.25,"sawtooth",.05,110);
+const sWin  = () => [523,659,784,1047].forEach((f,i)=>beep(f,.16,"triangle",.08,0,i*.11));
+function setMute(m){ muted=m; $("muteHome").textContent = m ? "🔇" : "🔊"; $("aMute").textContent = m ? "MUTED" : "SOUND"; }
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200); }
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0,0);
+  current = id;
+}
+let current = "home";
+
+/* =========================================================
+   ÜBERSICHT
+   ========================================================= */
+function starStr(n){ return "★".repeat(n) + "☆".repeat(3-n); }
+function renderHome(){
+  const g = $("grid"); g.innerHTML="";
+  LEVELS.forEach(L=>{
+    const locked = L.id > state.unlocked;
+    const isNext = L.id === state.unlocked;
+    const st = state.stars[L.id]||0;
+    const b = document.createElement("button");
+    b.className = "lvl" + (locked?" locked":"") + (isNext?" nextup":"");
+    b.innerHTML = `<div class="num" style="background:${L.color}">${L.id}</div>
+      <div class="stars" style="color:#f59e0b">${locked?"🔒":starStr(st)}</div>
+      <h3>${L.name}</h3><p>${L.desc}</p>`;
+    b.onclick = () => { if(locked){ toast("🔒 Schaffe zuerst Level " + (L.id-1) + "!"); beep(180,.12,"square",.04); return; } startLevel(L); };
+    g.appendChild(b);
+  });
+  const locked = ARCADE_ID > state.unlocked;
+  const a = document.createElement("button");
+  a.className = "arcade-tile" + (locked?" locked":"");
+  a.innerHTML = `<h3>👾 DAS/DASS ARCADE</h3>
+    <p>${locked ? "Schaffe alle 5 Levels, dann wird das Arcade-Spiel freigeschaltet!" : "Die Sätze fallen vom Himmel. Triff das richtige Wort, bevor sie landen!"}</p>
+    ${locked ? '<div class="lockbig">🔒</div>' : `<div class="hs">HIGHSCORE: ${state.hs||0}</div>`}`;
+  a.onclick = () => { if(locked){ toast("🔒 Die Arcade öffnet nach Level 5!"); beep(180,.12,"square",.04); return; } openArcade(); };
+  g.appendChild(a);
+}
+
+/* =========================================================
+   LEVEL (choose / probe)
+   ========================================================= */
+let run = null;
+function startLevel(L){
+  if(L.mode==="hunt"){ startHunt(); return; }
+  run = { L, items: shuffle(L.pool).slice(0,L.n).map(parse), idx:0, correct:0, gp:0, filled:[], done:false, probePick:null };
+  $("lvTitle").textContent = `Level ${L.id} · ${L.name}`;
+  $("lvTask").textContent = L.task;
+  const ans = $("lvAnswers");
+  if(L.mode==="probe"){
+    ans.innerHTML = `<button class="ans probe" data-p="dd">dieses / dies</button>
+                     <button class="ans probe" data-p="w">welches</button>
+                     <button class="ans probe none" data-p="none">nichts passt</button>`;
+    ans.querySelectorAll("[data-p]").forEach(b=> b.onclick = () => probeAnswer(b.dataset.p));
+    $("lvKeys").textContent = "";
+  } else {
+    ans.innerHTML = `<button class="ans das" id="bDas">das</button><button class="ans dass" id="bDass">dass</button>`;
+    $("bDas").onclick = () => chooseAnswer("das");
+    $("bDass").onclick = () => chooseAnswer("dass");
+    $("lvKeys").textContent = "Tastatur: ← = das · → = dass · Enter = weiter";
+  }
+  show("level");
+  showItem();
+}
+function setAnswersEnabled(on){ $("lvAnswers").querySelectorAll("button").forEach(b=>b.disabled=!on); }
+function showItem(){
+  const it = run.items[run.idx];
+  run.gp = 0; run.filled = []; run.done=false;
+  $("lvCount").textContent = `${run.idx+1}/${run.items.length}`;
+  $("lvProg").style.width = (run.idx / run.items.length * 100) + "%";
+  $("lvFb").className="fb"; $("lvNext").className="next";
+  setAnswersEnabled(true);
+  renderSentence();
+}
+function renderSentence(final){
+  const it = run.items[run.idx];
+  $("lvSentence").innerHTML = sentenceHTML(it,(pi,g)=>{
+    const k = it.gaps.indexOf(pi);
+    const fw = run.filled[k];
+    if(final){
+      const right = wordFor(it,pi,correctWord(g.t));
+      if(run.L.mode==="probe") return `<span class="gap ${run.probeOk?"right":"wrong"}">${right}</span>`;
+      if(fw===correctWord(g.t)) return `<span class="gap right">${right}</span>`;
+      return `<span class="gap wrong"><s>${wordFor(it,pi,fw)}</s>${right}</span>`;
+    }
+    if(fw) return `<span class="gap filled">${wordFor(it,pi,fw)}</span>`;
+    if(k===run.gp) return `<span class="gap cur">${run.L.mode==="probe"?"?":"___"}</span>`;
+    return `<span class="gap">___</span>`;
+  });
+}
+function chooseAnswer(w){
+  if(!run || run.done || current!=="level" || run.L.mode!=="choose") return;
+  const it = run.items[run.idx];
+  run.filled[run.gp] = w;
+  if(run.gp < it.gaps.length-1){ run.gp++; beep(520,.05,"triangle",.04); renderSentence(); return; }
+  run.done = true; setAnswersEnabled(false);
+  const wrongIdx = it.gaps.map((pi,k)=> run.filled[k]===correctWord(it.parts[pi].t) ? -1 : k).filter(k=>k>=0);
+  const ok = wrongIdx.length===0;
+  if(ok) run.correct++;
+  renderSentence(true);
+  const fb = $("lvFb");
+  if(ok){
+    sGood();
+    const pi = it.gaps[0];
+    fb.innerHTML = `<div class="head">✅ ${rnd(PRAISE)}</div>` + (it.gaps.length===1 ? explain(it,pi) : `<div class="ex">Alle Lücken stimmen!</div>`);
+    fb.className = "fb good show";
+  } else {
+    sBad();
+    fb.innerHTML = `<div class="head">❌ Nicht ganz …</div>` + wrongIdx.map(k=>explain(it,it.gaps[k])).join("");
+    fb.className = "fb bad show";
+  }
+  $("lvNext").className = "next show";
+}
+function probeAnswer(p){
+  if(!run || run.done || current!=="level") return;
+  const it = run.items[run.idx];
+  const pi = it.gaps[0], t = it.parts[pi].t;
+  const target = t==="K" ? "none" : (t==="R" ? "w" : "dd");
+  run.done = true; setAnswersEnabled(false);
+  run.probeOk = (p===target);
+  if(run.probeOk) run.correct++;
+  run.filled[0] = correctWord(t);
+  renderSentence(true);
+  const fb = $("lvFb");
+  const result = t==="K" ? `Also schreibst du <b class="w-dass">dass</b>.` : `Also schreibst du <b class="w-das">das</b>.`;
+  if(run.probeOk){
+    sGood();
+    fb.innerHTML = `<div class="head">✅ ${rnd(PRAISE)} ${result}</div>` + explain(it,pi);
+    fb.className = "fb good show";
+  } else {
+    sBad();
+    fb.innerHTML = `<div class="head">❌ Nicht ganz. ${result}</div>` + explain(it,pi);
+    fb.className = "fb bad show";
+  }
+  $("lvNext").className = "next show";
+}
+$("lvNext").onclick = nextItem;
+function nextItem(){
+  if(!run || !run.done) return;
+  run.idx++;
+  if(run.idx >= run.items.length){ $("lvProg").style.width="100%"; finishLevel(run.L, run.correct, run.items.length); return; }
+  showItem();
+}
+
+/* =========================================================
+   ERGEBNIS
+   ========================================================= */
+function finishLevel(L, score, total){
+  const pass = L.mode==="hunt" ? (total-score)<=1 : score >= L.pass;
+  const pct = score/total;
+  const stars = !pass ? 0 : (pct===1 ? 3 : pct>=.9 ? 2 : 1);
+  const firstUnlock = pass && state.unlocked === L.id;
+  if(pass){
+    state.unlocked = Math.max(state.unlocked, L.id+1);
+    state.stars[L.id] = Math.max(state.stars[L.id]||0, stars);
+    state.best[L.id] = Math.max(state.best[L.id]||0, score);
+    save(); sWin();
+  } else { beep(300,.2,"triangle",.06,200); }
+  const nextName = L.id < 5 ? `Level ${L.id+1}` : "die ARCADE";
+  const need = L.mode==="hunt" ? `höchstens 1 Fehler` : `mindestens ${L.pass} von ${total}`;
+  $("resBox").innerHTML = `
+    <div class="big">${pass ? (stars===3?"🏆":"🎉") : "💪"}</div>
+    <h2>${pass ? "Level geschafft!" : "Fast!"}</h2>
+    <p>${L.mode==="hunt" ? `${score} von ${total} Wörtern richtig` : `${score} von ${total} richtig`}</p>
+    ${pass ? `<div style="font-size:42px;color:#f59e0b;letter-spacing:6px">${starStr(stars)}</div>` : ""}
+    <p>${pass ? (firstUnlock ? `🔓 Du hast ${nextName} freigeschaltet!` : (stars<3 ? "Schaffst du alle drei Sterne?" : "Perfekt gelöst!")) : `Du brauchst ${need}. Schau dir den Spickzettel an und probier’s nochmal!`}</p>
+    <div class="btnrow">
+      <button class="btn" id="rAgain">🔁 Nochmal</button>
+      <button class="btn" data-home>Übersicht</button>
+      ${pass ? `<button class="btn primary" id="rNext">${L.id<5 ? "Weiter zu Level "+(L.id+1) : "👾 Zur Arcade"} →</button>` : ""}
+    </div>`;
+  $("rAgain").onclick = () => startLevel(L);
+  if(pass) $("rNext").onclick = () => L.id<5 ? startLevel(LEVELS[L.id]) : openArcade();
+  bindHome();
+  show("result");
+}
+
+/* =========================================================
+   FEHLERJAGD
+   ========================================================= */
+let hunt = null;
+function startHunt(){
+  let pick = Math.floor(Math.random()*MAILS.length);
+  if(hunt && MAILS.length>1 && pick===hunt.mailIdx) pick = (pick+1)%MAILS.length;
+  const M = MAILS[pick];
+  hunt = { mailIdx:pick, toks:[], checked:false };
+  let n = 0;
+  const bodyHTML = M.body.map(par=>{
+    const html = par.replace(/\[([^\]>]+)(?:>([^\]]+))?\]/g, (m, shown, right) => {
+      const i = n++;
+      hunt.toks.push({cur:shown, orig:shown, right: right || shown});
+      return `<span class="tok" data-i="${i}">${shown}</span>`;
+    });
+    return `<p>${html}</p>`;
+  }).join("");
+  const errs = hunt.toks.filter(t=>t.orig!==t.right).length;
+  $("mail").innerHTML = `<div class="mail-head"><b>Von:</b> ${M.from}<br><b>An:</b> ${M.to}<br><b>Betreff:</b> ${M.subject}</div><div class="mail-body">${bodyHTML}</div>`;
+  $("huntChip").textContent = `🔎 ${errs} Fehler versteckt`;
+  $("mail").querySelectorAll(".tok").forEach(el => el.onclick = () => toggleTok(el));
+  $("huntFb").className = "fb";
+  $("huntBtns").innerHTML = `<button class="btn primary" id="huntCheck">✔ Prüfen</button>`;
+  $("huntCheck").onclick = checkHunt;
+  show("hunt");
+}
+function toggleTok(el){
+  if(hunt.checked) return;
+  const t = hunt.toks[+el.dataset.i];
+  const isCap = /^[A-Z]/.test(t.cur);
+  const base = t.cur.toLowerCase()==="das" ? "dass" : "das";
+  t.cur = isCap ? cap(base) : base;
+  el.textContent = t.cur;
+  el.classList.toggle("changed", t.cur!==t.orig);
+  beep(t.cur.toLowerCase()==="das"?500:650,.06,"triangle",.05);
+}
+function checkHunt(){
+  if(hunt.checked) return;
+  hunt.checked = true;
+  let right = 0;
+  $("mail").querySelectorAll(".tok").forEach(el=>{
+    const t = hunt.toks[+el.dataset.i];
+    el.classList.remove("changed");
+    if(t.cur===t.right){ right++; el.classList.add("right"); }
+    else { el.classList.add("wrong"); el.innerHTML = `<s>${t.cur}</s><sup>${t.right}</sup>`; }
+  });
+  const total = hunt.toks.length, errors = total-right;
+  const fb = $("huntFb");
+  if(errors<=1){ sGood(); fb.innerHTML = `<div class="head">✅ ${errors===0?"Alle Fehler gefunden!":"Fast perfekt – nur 1 Fehler!"}</div>Rot markierte Wörter zeigen dir die richtige Lösung.`; fb.className="fb good show"; }
+  else { sBad(); fb.innerHTML = `<div class="head">❌ ${errors} Wörter stimmen noch nicht.</div>Schau dir die rot markierten Wörter an. Mach bei jedem die Ersatzprobe: Passt <i>dieses</i>, <i>dies</i> oder <i>welches</i>?`; fb.className="fb bad show"; }
+  $("huntBtns").innerHTML = `<button class="btn primary" id="huntDone">Weiter →</button>`;
+  $("huntDone").onclick = () => finishLevel(LEVELS[4], right, total);
+}
+
+/* =========================================================
+   ARCADE
+   ========================================================= */
+const ARCADE_POOL = [...L1, ...L2, ...L3].map(parse);
+const field = $("field");
+let G = null, raf = 0;
+
+function openArcade(){
+  show("arcade");
+  resizeStars();
+  arcadeOverlay("start");
+}
+function arcadeOverlay(kind, info){
+  const o = $("aOverlay");
+  o.style.display = "flex";
+  if(kind==="start"){
+    o.innerHTML = `<h2>DAS/DASS<br>ARCADE</h2>
+      <p>Sätze fallen vom Himmel. Tippe <b style="color:#60a5fa">DAS</b> oder <b style="color:#fb923c">DASS</b> für den <b style="color:#fde047">gelb markierten</b> Satz – bevor er landet!</p>
+      <p>3 Leben · Serien bringen Bonus-Punkte · alle 8 Treffer wird’s schneller.</p>
+      <div class="pix">HIGHSCORE: ${state.hs||0}</div>
+      <button class="go" id="aGo">▶ START</button>
+      <button class="ghost2" id="aBack">zurück zur Übersicht</button>`;
+  } else {
+    o.innerHTML = `<h2>GAME OVER</h2>
+      <div class="pix">SCORE: ${info.score}<br>TREFFER: ${info.hits} · LEVEL: ${info.level}</div>
+      ${info.newhs ? '<div class="newhs">★ NEUER HIGHSCORE! ★</div>' : `<div class="pix">HIGHSCORE: ${state.hs}</div>`}
+      ${info.lastMiss ? `<p style="font-size:16px">Zuletzt: „${info.lastMiss}“</p>` : ""}
+      <button class="go" id="aGo">▶ NOCHMAL</button>
+      <button class="ghost2" id="aBack">zurück zur Übersicht</button>`;
+  }
+  $("aGo").onclick = startArcade;
+  $("aBack").onclick = () => { stopArcade(); renderHome(); show("home"); };
+}
+function startArcade(){
+  $("aOverlay").style.display = "none";
+  field.querySelectorAll(".acard,.spark,.floater,.banner").forEach(e=>e.remove());
+  G = { cards:[], score:0, lives:3, combo:0, level:1, hits:0, speed:42, spawnEvery:2700, lastSpawn:-99999,
+        t:0, last:performance.now(), bag:[], running:true, lastMiss:"" };
+  updateHud();
+  beep(392,.1,"square",.06); beep(523,.1,"square",.06,0,.1); beep(784,.18,"square",.06,0,.2);
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+function stopArcade(){ if(G) G.running=false; cancelAnimationFrame(raf); }
+function nextItemFromBag(){ if(!G.bag.length) G.bag = shuffle(ARCADE_POOL); return G.bag.pop(); }
+function spawnCard(){
+  const it = nextItemFromBag();
+  const el = document.createElement("div");
+  el.className = "acard";
+  el.innerHTML = sentenceHTML(it,(pi)=>`<span class="agap" data-pi="${pi}">?</span>`);
+  field.appendChild(el);
+  const fw = field.clientWidth, cw = el.offsetWidth, ch = el.offsetHeight;
+  const x = 30 + Math.random()*Math.max(0, fw - cw - 50);
+  const card = {el, it, x, y:-ch-6, h:ch, dead:false};
+  el.style.transform = `translate(${x}px,${card.y}px)`;
+  G.cards.push(card);
+}
+function activeCard(){
+  let best=null; for(const c of G.cards){ if(!c.dead && (!best || c.y>best.y)) best=c; } return best;
+}
+function loop(now){
+  if(!G || !G.running) return;
+  const dt = Math.min(.05,(now-G.last)/1000); G.last = now; G.t += dt*1000;
+  const H = field.clientHeight;
+  const live = G.cards.filter(c=>!c.dead);
+  const topMost = live.reduce((m,c)=>Math.min(m,c.y), Infinity);
+  if(live.length===0 || (G.t - G.lastSpawn > G.spawnEvery && topMost > 30)){ spawnCard(); G.lastSpawn = G.t; }
+  const act = activeCard();
+  for(const c of G.cards){
+    if(c.dead) continue;
+    c.y += G.speed*dt;
+    c.el.style.transform = `translate(${c.x}px,${c.y}px)`;
+    c.el.classList.toggle("active", c===act);
+    if(c.y + c.h >= H - 6){ landed(c); }
+  }
+  drawStars(dt);
+  if(G.running) raf = requestAnimationFrame(loop);
+}
+function fillCard(c, cls){
+  const pi = c.it.gaps[0], t = c.it.parts[pi].t;
+  const gEl = c.el.querySelector(".agap");
+  gEl.textContent = wordFor(c.it,pi,correctWord(t));
+  c.el.classList.remove("active"); c.el.classList.add(cls);
+}
+function removeCard(c, delay){
+  c.dead = true;
+  setTimeout(()=>{ c.el.classList.add("gone"); setTimeout(()=>{ c.el.remove(); G && (G.cards = G.cards.filter(x=>x!==c)); },360); }, delay);
+}
+function arcadeAnswer(w){
+  if(!G || !G.running) return;
+  const c = activeCard(); if(!c) return;
+  const pi = c.it.gaps[0], t = c.it.parts[pi].t;
+  if(w===correctWord(t)){
+    G.combo++; G.hits++;
+    const mult = Math.min(5, 1+Math.floor(G.combo/5));
+    const pts = 100*mult;
+    G.score += pts;
+    fillCard(c,"hit");
+    sparks(c, mult>1 ? ["#fde047","#f0abfc","#67e8f9","#4ade80"] : ["#4ade80","#a7f3d0","#fde047"]);
+    floater(c, `+${pts}`, "#4ade80");
+    beep(700+mult*90,.07,"square",.05); beep(1050+mult*90,.09,"square",.05,0,.06);
+    removeCard(c, 220);
+    if(G.combo>0 && G.combo%5===0 && mult<=5) banner(`COMBO x${mult}!`);
+    if(G.hits % 8 === 0){
+      G.level++; G.speed *= 1.14; G.spawnEvery = Math.max(950, G.spawnEvery*.88);
+      setTimeout(()=>{ banner(`LEVEL ${G.level}!`); beep(523,.1,"square",.06); beep(784,.1,"square",.06,0,.1); beep(1047,.2,"square",.06,0,.2); }, 250);
+    }
+  } else {
+    fillCard(c,"miss");
+    floater(c, "✗ " + correctWord(t), "#fb7185");
+    G.lastMiss = sentenceHTML(c.it,(pj,q)=>`<b>${wordFor(c.it,pj,correctWord(q.t))}</b>`);
+    loseLife();
+    removeCard(c, 750);
+  }
+  updateHud();
+}
+function landed(c){
+  fillCard(c,"miss");
+  floater(c, "zu langsam!", "#fb7185");
+  G.lastMiss = sentenceHTML(c.it,(pj,q)=>`<b>${wordFor(c.it,pj,correctWord(q.t))}</b>`);
+  loseLife();
+  removeCard(c, 600);
+  updateHud();
+}
+function loseLife(){
+  G.lives--; G.combo = 0;
+  sBad();
+  field.classList.remove("shake"); void field.offsetWidth; field.classList.add("shake");
+  const f=$("aFlash"); f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
+  if(G.lives<=0){
+    G.running = false; cancelAnimationFrame(raf);
+    const newhs = G.score > (state.hs||0);
+    if(newhs){ state.hs = G.score; save(); }
+    setTimeout(()=>{ [392,330,262,196].forEach((fq,i)=>beep(fq,.22,"square",.06,0,i*.18)); arcadeOverlay("over",{score:G.score,hits:G.hits,level:G.level,newhs,lastMiss:G.lastMiss}); }, 700);
+  }
+}
+function updateHud(){
+  $("aScore").textContent = G.score;
+  $("aMult").textContent = Math.min(5, 1+Math.floor(G.combo/5));
+  $("aLvl").textContent = G.level;
+  $("aLives").textContent = "❤️".repeat(Math.max(0,G.lives)) + "🖤".repeat(3-Math.max(0,G.lives));
+}
+function sparks(c, colors){
+  const cx = c.x + c.el.offsetWidth/2, cy = c.y + c.h/2;
+  for(let i=0;i<22;i++){
+    const s=document.createElement("div"); s.className="spark";
+    const a=Math.random()*Math.PI*2, d=60+Math.random()*110;
+    s.style.left=cx+"px"; s.style.top=cy+"px"; s.style.background=rnd(colors);
+    s.style.setProperty("--dx",Math.cos(a)*d+"px"); s.style.setProperty("--dy",Math.sin(a)*d+"px");
+    field.appendChild(s); setTimeout(()=>s.remove(),750);
+  }
+}
+function floater(c, txt, col){
+  const f=document.createElement("div"); f.className="floater"; f.textContent=txt; f.style.color=col;
+  f.style.left=(c.x + c.el.offsetWidth/2 - 30)+"px"; f.style.top=(c.y-10)+"px";
+  field.appendChild(f); setTimeout(()=>f.remove(),950);
+}
+function banner(txt){ const b=document.createElement("div"); b.className="banner"; b.textContent=txt; field.appendChild(b); setTimeout(()=>b.remove(),1450); }
+
+/* Sternenhimmel */
+const cv=$("stars"), cx=cv.getContext("2d"); let STARS=[];
+function resizeStars(){
+  const r = window.devicePixelRatio||1;
+  cv.width = field.clientWidth*r; cv.height = field.clientHeight*r; cx.setTransform(r,0,0,r,0,0);
+  STARS = Array.from({length:90},()=>({x:Math.random()*field.clientWidth,y:Math.random()*field.clientHeight,z:Math.random()*1.5+.3}));
+  drawStars(0);
+}
+function drawStars(dt){
+  const w=field.clientWidth, h=field.clientHeight;
+  cx.clearRect(0,0,w,h);
+  for(const s of STARS){
+    s.y += s.z*28*dt*(G?1+G.level*.15:1); if(s.y>h){ s.y=0; s.x=Math.random()*w; }
+    cx.fillStyle = `rgba(200,210,255,${.25+s.z*.4})`; cx.fillRect(s.x,s.y,s.z*1.6,s.z*1.6);
+  }
+}
+window.addEventListener("resize", ()=>{ if(current==="arcade") resizeStars(); });
+
+$("aDas").addEventListener("pointerdown", e=>{ e.preventDefault(); arcadeAnswer("das"); });
+$("aDass").addEventListener("pointerdown", e=>{ e.preventDefault(); arcadeAnswer("dass"); });
+$("aQuit").onclick = () => { stopArcade(); renderHome(); show("home"); };
+$("aMute").onclick = () => setMute(!muted);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden && G && G.running){ G.running=false; cancelAnimationFrame(raf); pausedOverlay(); } });
+function pausedOverlay(){
+  const o=$("aOverlay"); o.style.display="flex";
+  o.innerHTML = `<h2>PAUSE</h2><button class="go" id="aResume">▶ WEITER</button>`;
+  $("aResume").onclick = ()=>{ o.style.display="none"; G.running=true; G.last=performance.now(); raf=requestAnimationFrame(loop); };
+}
+
+/* =========================================================
+   ALLGEMEINE BEDIENUNG
+   ========================================================= */
+function bindHome(){ document.querySelectorAll("[data-home]").forEach(b=> b.onclick = () => { renderHome(); show("home"); }); }
+document.querySelectorAll("[data-help]").forEach(b=> b.onclick = () => $("helpModal").classList.add("show"));
+$("openHelpHome").onclick = () => $("helpModal").classList.add("show");
+$("closeHelp").onclick = () => $("helpModal").classList.remove("show");
+$("helpModal").onclick = e => { if(e.target.id==="helpModal") $("helpModal").classList.remove("show"); };
+$("muteHome").onclick = () => setMute(!muted);
+$("resetBtn").onclick = () => {
+  if(confirm("Willst du deinen ganzen Fortschritt löschen?")){ state={unlocked:1,best:{},stars:{},hs:0}; save(); renderHome(); toast("Fortschritt gelöscht."); }
+};
+/* Lehrermodus: 5× schnell auf das Logo tippen → alles freischalten */
+let taps=0, tapT=0;
+$("logo").onclick = () => {
+  const now=Date.now(); taps = (now-tapT<700) ? taps+1 : 1; tapT=now;
+  if(taps>=5){ taps=0; state.unlocked = ARCADE_ID; save(); renderHome(); toast("👩‍🏫 Lehrermodus: alles freigeschaltet"); sWin(); }
+};
+document.addEventListener("keydown", e=>{
+  if(current==="arcade"){
+    if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A"){ arcadeAnswer("das"); e.preventDefault(); }
+    if(e.key==="ArrowRight"||e.key==="l"||e.key==="L"){ arcadeAnswer("dass"); e.preventDefault(); }
+    return;
+  }
+  if(current==="level" && run){
+    if(run.L.mode==="choose" && !run.done){
+      if(e.key==="ArrowLeft"){ chooseAnswer("das"); e.preventDefault(); }
+      if(e.key==="ArrowRight"){ chooseAnswer("dass"); e.preventDefault(); }
+    }
+    if(e.key==="Enter" && run.done){ nextItem(); e.preventDefault(); }
+  }
+});
+
+bindHome();
+renderHome();
+</script>
+</body>
+</html>
